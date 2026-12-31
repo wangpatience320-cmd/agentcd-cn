@@ -1,0 +1,159 @@
+/* Design tokens inspired by AgentCD's Hikari neutral-surface + indigo-accent system */
+:root {
+  color-scheme: light;
+  --bg-window: #f5f5f7;
+  --bg-sidebar: #ececef;
+  --bg-card: #ffffff;
+  --bg-subtle: rgba(0, 0, 0, 0.035);
+  --bg-hover: rgba(0, 0, 0, 0.055);
+  --border: rgba(0, 0, 0, 0.085);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --track: rgba(0, 0, 0, 0.08);
+
+  --text: #1d1d1f;
+  --muted: #66666c;
+  --faint: #8e8e93;
+
+  --accent: #4f5bd5;
+  --accent-hover: #424ec2;
+  --accent-soft: rgba(79, 91, 213, 0.12);
+  --accent-text: #3f49c0;
+
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.12);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.12);
+  --danger: #c4302b;
+  --danger-soft: rgba(196, 48, 43, 0.12);
+
+  --tok-input: #4f5bd5;
+  --tok-cache: #0ea5e9;
+  --tok-output: #10b981;
+  --tok-think: #a855f7;
+
+  --heat-0: rgba(0, 0, 0, 0.05);
+  --heat-1: rgba(79, 91, 213, 0.22);
+  --heat-2: rgba(79, 91, 213, 0.45);
+  --heat-3: rgba(79, 91, 213, 0.72);
+  --heat-4: #4f5bd5;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --scrim: rgba(0, 0, 0, 0.36);
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI Variable Text",
+    "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-window: #161618;
+    --bg-sidebar: #1d1d20;
+    --bg-card: #222226;
+    --bg-subtle: rgba(255, 255, 255, 0.045);
+    --bg-hover: rgba(255, 255, 255, 0.075);
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --track: rgba(255, 255, 255, 0.1);
+
+    --text: #f5f5f7;
+    --muted: #a1a1aa;
+    --faint: #71717a;
+
+    --accent: #8b95ff;
+    --accent-hover: #7c86f5;
+    --accent-soft: rgba(139, 149, 255, 0.15);
+    --accent-text: #a9b1ff;
+
+    --success: #4ade80;
+    --success-soft: rgba(74, 222, 128, 0.14);
+    --warning: #fbbf24;
+    --warning-soft: rgba(251, 191, 36, 0.14);
+    --danger: #ff6b66;
+    --danger-soft: rgba(255, 107, 102, 0.14);
+
+    --tok-input: #8b95ff;
+    --tok-cache: #38bdf8;
+    --tok-output: #34d399;
+    --tok-think: #c084fc;
+
+    --heat-0: rgba(255, 255, 255, 0.06);
+    --heat-1: rgba(139, 149, 255, 0.25);
+    --heat-2: rgba(139, 149, 255, 0.5);
+    --heat-3: rgba(139, 149, 255, 0.78);
+    --heat-4: #8b95ff;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+    --scrim: rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-window: #161618;
+  --bg-sidebar: #1d1d20;
+  --bg-card: #222226;
+  --bg-subtle: rgba(255, 255, 255, 0.045);
+  --bg-hover: rgba(255, 255, 255, 0.075);
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --track: rgba(255, 255, 255, 0.1);
+
+  --text: #f5f5f7;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+
+  --accent: #8b95ff;
+  --accent-hover: #7c86f5;
+  --accent-soft: rgba(139, 149, 255, 0.15);
+  --accent-text: #a9b1ff;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #ff6b66;
+  --danger-soft: rgba(255, 107, 102, 0.14);
+
+  --tok-input: #8b95ff;
+  --tok-cache: #38bdf8;
+  --tok-output: #34d399;
+  --tok-think: #c084fc;
+
+  --heat-0: rgba(255, 255, 255, 0.06);
+  --heat-1: rgba(139, 149, 255, 0.25);
+  --heat-2: rgba(139, 149, 255, 0.5);
+  --heat-3: rgba(139, 149, 255, 0.78);
+  --heat-4: #8b95ff;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-ui);
+  background: var(--bg-window);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}

@@ -1,0 +1,60 @@
+{
+  "name": "agentcd-cn",
+  "version": "0.1.0",
+  "description": "Local-first token & quota dashboard for Chinese AI coding/office assistants (DeepSeek Harness, WorkBuddy, CodeBuddy, DoubaoWork, Qwen Code, Kimi CLI, Trae). Inspired by AgentCD.",
+  "keywords": [
+    "ai",
+    "token",
+    "quota",
+    "deepseek",
+    "deepseek-harness",
+    "workbuddy",
+    "codebuddy",
+    "doubao",
+    "doubaowork",
+    "qwen",
+    "kimi",
+    "trae",
+    "agentcd",
+    "dashboard",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wangpatience320-cmd/agentcd-cn.git"
+  },
+  "homepage": "https://github.com/wangpatience320-cmd/agentcd-cn#readme",
+  "bugs": {
+    "url": "https://github.com/wangpatience320-cmd/agentcd-cn/issues"
+  },
+  "type": "module",
+  "bin": {
+    "agentcd-cn": "./bin/agentcd-cn.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev:web": "vite --host 127.0.0.1",
+    "dev:server": "tsx watch src/cli/index.ts --web --no-open",
+    "build:core": "tsc -p tsconfig.server.json",
+    "build:web": "vue-tsc -p tsconfig.web.json --noEmit && vite build",
+    "build": "npm run build:core && npm run build:web",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit && vue-tsc -p tsconfig.web.json --noEmit",
+    "test": "npm run build:core && node --test tests/*.test.mjs",
+    "start": "node bin/agentcd-cn.mjs --web",
+    "cli": "node bin/agentcd-cn.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vue-tsc": "^2.2.0"
+  }
+}
