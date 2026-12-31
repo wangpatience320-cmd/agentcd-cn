@@ -1,4 +1,7 @@
 export type SourceId =
+  | "codex"
+  | "claude"
+  | "antigravity"
   | "deepseek-harness"
   | "workbuddy"
   | "codebuddy"
@@ -7,6 +10,8 @@ export type SourceId =
   | "kimi-cli"
   | "trae"
   | "custom";
+
+export type SourceRegion = "domestic" | "global";
 
 export type DataPrecision = "exact" | "estimated" | "mixed";
 
@@ -123,6 +128,7 @@ export interface SessionSummary {
 
 export interface SourceMeta {
   id: SourceId;
+  region: SourceRegion;
   name: string;
   nameZh: string;
   vendor: string;
@@ -224,6 +230,8 @@ export interface AdapterResult {
   filesScanned: number;
   warnings: string[];
   records: UsageRecord[];
+  /** Direct quota windows reported by quota-only sources (e.g. Antigravity agy /usage, Claude .claude.json) */
+  directQuotas?: Array<Omit<QuotaWindow, "remainingPercent" | "isExpired">>;
 }
 
 export interface AssistantAdapter {

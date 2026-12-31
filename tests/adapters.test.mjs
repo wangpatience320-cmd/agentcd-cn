@@ -4,6 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import zlib from "node:zlib";
+import {
+  parseAntigravityUsageJson,
+  parseClaudeCachedQuota,
+  parseClaudeProjectFile,
+  parseCodexRolloutContent
+} from "../dist/core/adapters/agentcd-global.js";
 import { parseDeepSeekHarnessContent, deepseekHarnessAdapter } from "../dist/core/adapters/deepseek-harness.js";
 import { parseTencentBuddyProjectFile, workbuddyAdapter } from "../dist/core/adapters/tencent-buddy.js";
 import { parseDoubaoTrajectoryFile } from "../dist/core/adapters/doubaowork.js";
@@ -201,6 +207,101 @@ test("Generic JSONL parser handles Qwen/Kimi OpenAI-style logs and BattleReport 
   assert.equal(report.activeDays, 1);
   assert.equal(report.streakDays, 1);
   assert.equal(report.cacheHitRate, 80);
+});
+
+test("AgentCD global readers parse Codex rollouts, Claude cached quotas, and Antigravity agy /usage JSON", () => {
+  const now = Date.now();
+  const resetSec = Math.floor((now + 7200_000) / 1000);
+
+  // 1. Codex rollout (both rate_limits and last_token_usage)
+  const codexSample = [
+    JSON.stringify({ type: "session_meta", payload: { id: "codex-s1", cwd: "D:\\work\\repo" } }),
+    JSON.stringify({ type: "turn_context", payload: { model: "gpt-5.4-codex" } }),
+    JSON.stringify({
+      timestamp: new Date(now).toISOString(),
+      ordinal: 10,
+      type: "event_msg",
+      payload: {
+        type: "token_count",
+        info: {
+          total_token_usage: { total_tokens: 50000 },
+          last_token_usage: {
+            input_tokens: 20000,
+            cached_input_tokens: 18000,
+            output_tokens: 500,
+            reasoning_output_tokens: 120,
+            total_tokens: 20500
+          }
+        },
+        rate_limits: {
+          limit_id: "codex",
+          primary: { used_percent: 22, window_minutes: 300, resets_at: resetSec },
+          secondary: { used_percent: 45, window_minutes: 10080, resets_at: resetSec + 86400 }
+        }
+      }
+    })
+  ].join("\n");
+  const codexParsed = parseCodexRolloutContent(codexSample, "/tmp/rollout-1.jsonl", now);
+  assert.equal(codexParsed.records.length, 1);
+  assert.equal(codexParsed.records[0].inputTokens, 2000);
+  assert.equal(codexParsed.records[0].cacheReadTokens, 18000);
+  assert.equal(codexParsed.quotas.length, 2);
+  assert.equal(codexParsed.quotas[0].model, "Codex · 5h");
+  assert.equal(codexParsed.quotas[0].usedPercent, 22);
+
+  // 2. Claude Code ~/.claude.json cachedUsageUtilization + project JSONL
+  const claudeJson = JSON.stringify({
+    oauthAccount: { accountUuid: "acc-1" },
+    cachedUsageUtilization: {
+      accountUuid: "acc-1",
+      fetchedAtMs: now,
+      utilization: {
+        five_hour: { utilization: 18, resets_at: new Date(now + 3600_000).toISOString() },
+        seven_day: { utilization: 40, resets_at: new Date(now + 86400_000).toISOString() }
+      }
+    }
+  });
+  const claudeQuotas = parseClaudeCachedQuota(claudeJson);
+  assert.equal(claudeQuotas.length, 2);
+  assert.equal(claudeQuotas[0].model, "Claude · 5h");
+  assert.equal(claudeQuotas[0].usedPercent, 18);
+
+  const claudeProj = JSON.stringify({
+    timestamp: new Date(now).toISOString(),
+    sessionId: "c-1",
+    cwd: "D:\\proj\\app",
+    message: {
+      id: "msg-c1",
+      model: "claude-sonnet-4-5",
+      usage: { input_tokens: 1200, cache_read_input_tokens: 8000, output_tokens: 300 }
+    }
+  });
+  const claudeRecs = parseClaudeProjectFile(claudeProj, "/tmp/c1.jsonl", now);
+  assert.equal(claudeRecs.length, 1);
+  assert.equal(claudeRecs[0].totalTokens, 9500);
+
+  // 3. Antigravity agy -p /usage --output-format json
+  const agyJson = JSON.stringify({
+    status: "SUCCESS",
+    command: {
+      name: "usage",
+      data: {
+        groups: [
+          {
+            name: "Gemini Models",
+            buckets: [
+              { id: "gemini-5h", window: "5h", remaining_fraction: 0.61, reset_time: new Date(now + 3600_000).toISOString() },
+              { id: "gemini-weekly", window: "weekly", remaining_fraction: 0.66, reset_time: new Date(now + 86400_000).toISOString() }
+            ]
+          }
+        ]
+      }
+    }
+  });
+  const agyQuotas = parseAntigravityUsageJson(agyJson, now);
+  assert.equal(agyQuotas.length, 2);
+  assert.equal(agyQuotas[0].model, "Gemini · 5h");
+  assert.equal(agyQuotas[0].usedPercent, 39);
 });
 
 test("Local HTTP server serves API endpoints and static dashboard", async () => {

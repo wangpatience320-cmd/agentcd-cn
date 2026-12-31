@@ -6,6 +6,7 @@ import type { AdapterResult, AssistantAdapter, SourceId, SourceMeta, UsageRecord
 
 export const QWEN_CODE_META: SourceMeta = {
   id: "qwen-code",
+  region: "domestic",
   name: "Qwen Code",
   nameZh: "通义 Qwen Code",
   vendor: "Alibaba",
@@ -19,6 +20,7 @@ export const QWEN_CODE_META: SourceMeta = {
 
 export const KIMI_CLI_META: SourceMeta = {
   id: "kimi-cli",
+  region: "domestic",
   name: "Kimi CLI",
   nameZh: "月之暗面 Kimi CLI",
   vendor: "Moonshot",
@@ -32,6 +34,7 @@ export const KIMI_CLI_META: SourceMeta = {
 
 export const TRAE_META: SourceMeta = {
   id: "trae",
+  region: "domestic",
   name: "Trae / Trae CN",
   nameZh: "字节 Trae / Trae CN",
   vendor: "ByteDance",
@@ -45,6 +48,7 @@ export const TRAE_META: SourceMeta = {
 
 export const CUSTOM_META: SourceMeta = {
   id: "custom",
+  region: "domestic",
   name: "Custom JSONL",
   nameZh: "自定义 JSONL 目录",
   vendor: "Custom",

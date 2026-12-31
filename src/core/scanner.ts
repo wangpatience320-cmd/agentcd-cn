@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { antigravityAdapter, claudeAdapter, codexAdapter } from "./adapters/agentcd-global.js";
 import { deepseekHarnessAdapter } from "./adapters/deepseek-harness.js";
 import {
   customJsonlAdapter,
@@ -23,6 +24,11 @@ import type {
 } from "./types.js";
 
 export const ALL_ADAPTERS: AssistantAdapter[] = [
+  // Original AgentCD global assistants
+  codexAdapter,
+  claudeAdapter,
+  antigravityAdapter,
+  // Domestic Chinese AI assistants
   deepseekHarnessAdapter,
   workbuddyAdapter,
   codebuddyAdapter,

@@ -39,10 +39,11 @@ function renderSource(s: SourceSnapshot, nowMs: number): string[] {
         ? `${C.yellow}[估算]${C.reset}`
         : `${C.cyan}[混合]${C.reset}`;
 
-  const status =
-    s.calls > 0
-      ? `${C.bold}${C.white}${s.meta.nameZh}${C.reset} ${badge}`
-      : `${C.gray}${s.meta.nameZh} (已检测到目录，暂无用量记录)${C.reset}`;
+  const regionTag = s.meta.region === "global" ? `${C.dim}[海外]${C.reset}` : `${C.cyan}[国内]${C.reset}`;
+  const hasData = s.calls > 0 || s.quotas.length > 0;
+  const status = hasData
+    ? `${C.bold}${C.white}${s.meta.nameZh}${C.reset} ${regionTag} ${badge}`
+    : `${C.gray}${s.meta.nameZh} (已检测到目录，暂无用量记录)${C.reset}`;
 
   lines.push(`  ● ${status}`);
   if (s.calls > 0) {
@@ -62,10 +63,10 @@ function renderSource(s: SourceSnapshot, nowMs: number): string[] {
         cacheStr +
         thinkStr
     );
-    if (s.quotas.length > 0) {
-      for (const q of s.quotas.slice(0, 3)) {
-        lines.push(renderQuotaLine(q, nowMs));
-      }
+  }
+  if (s.quotas.length > 0) {
+    for (const q of s.quotas.slice(0, 4)) {
+      lines.push(renderQuotaLine(q, nowMs));
     }
   }
   return lines;
@@ -77,7 +78,7 @@ export function renderTerminalReport(snapshot: DashboardSnapshot): string {
 
   out.push("");
   out.push(
-    `  ${C.bold}${C.indigo}AgentCD-CN${C.reset} ${C.dim}· 国内 AI 助手额度与 Token 监控面板  (${new Date(snapshot.generatedAtMs).toLocaleString("zh-CN")})${C.reset}`
+    `  ${C.bold}${C.indigo}AgentCD-CN${C.reset} ${C.dim}· 海内外 AI 助手全生态额度与 Token 监控面板  (${new Date(snapshot.generatedAtMs).toLocaleString("zh-CN")})${C.reset}`
   );
   out.push(`  ${C.gray}${"─".repeat(78)}${C.reset}`);
 

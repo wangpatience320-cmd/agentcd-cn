@@ -55,14 +55,23 @@ function combinePrecision(records: UsageRecord[], fallback: DataPrecision): Data
   return hasExact ? "exact" : "estimated";
 }
 
-function extractLatestQuotas(records: UsageRecord[], nowMs: number): QuotaWindow[] {
+function extractLatestQuotas(
+  records: UsageRecord[],
+  directQuotas: Array<Omit<QuotaWindow, "remainingPercent" | "isExpired">> | undefined,
+  nowMs: number
+): QuotaWindow[] {
   const byModel = new Map<string, NonNullable<UsageRecord["quota"]>>();
-  for (const rec of records) {
-    if (!rec.quota) continue;
-    const prev = byModel.get(rec.quota.model);
-    if (!prev || rec.quota.observedAtMs >= prev.observedAtMs) {
-      byModel.set(rec.quota.model, rec.quota);
+  const push = (q: NonNullable<UsageRecord["quota"]>) => {
+    const prev = byModel.get(q.model);
+    if (!prev || q.observedAtMs >= prev.observedAtMs) {
+      byModel.set(q.model, q);
     }
+  };
+  for (const rec of records) {
+    if (rec.quota) push(rec.quota);
+  }
+  if (directQuotas) {
+    for (const q of directQuotas) push(q);
   }
 
   return [...byModel.values()]
@@ -76,7 +85,11 @@ function extractLatestQuotas(records: UsageRecord[], nowMs: number): QuotaWindow
         isExpired
       };
     })
-    .sort((a, b) => b.observedAtMs - a.observedAtMs);
+    .sort((a, b) => {
+      if (a.isExpired !== b.isExpired) return a.isExpired ? 1 : -1;
+      if (a.usedPercent !== b.usedPercent) return b.usedPercent - a.usedPercent;
+      return a.model.localeCompare(b.model);
+    });
 }
 
 export function buildDashboardSnapshot(
@@ -132,6 +145,11 @@ export function buildDashboardSnapshot(
       .slice(0, 3)
       .map(([m]) => m);
 
+    const quotas = extractLatestQuotas(recs, result.directQuotas, nowMs);
+    if (lastActivityMs === null && quotas.length > 0) {
+      lastActivityMs = Math.max(...quotas.map((q) => q.observedAtMs));
+    }
+
     sources.push({
       meta,
       detected: result.detected,
@@ -150,15 +168,18 @@ export function buildDashboardSnapshot(
       costCny: Number(costCny.toFixed(2)),
       costUsd: Number(costUsd.toFixed(2)),
       todayCostCny: Number(todayCostCny.toFixed(2)),
-      quotas: extractLatestQuotas(recs, nowMs),
+      quotas,
       topModels
     });
   }
 
-  // Sort sources: those with data first (by total tokens desc), then detected, then undetected
+  // Sort sources: active (calls or live quotas) first, then detected, then undetected
   sources.sort((a, b) => {
-    if (a.calls > 0 !== b.calls > 0) return b.calls - a.calls;
+    const aActive = a.calls > 0 || a.quotas.length > 0;
+    const bActive = b.calls > 0 || b.quotas.length > 0;
+    if (aActive !== bActive) return aActive ? -1 : 1;
     if (a.tokens.totalTokens !== b.tokens.totalTokens) return b.tokens.totalTokens - a.tokens.totalTokens;
+    if (a.quotas.length !== b.quotas.length) return b.quotas.length - a.quotas.length;
     if (a.detected !== b.detected) return a.detected ? -1 : 1;
     return a.meta.name.localeCompare(b.meta.name);
   });
@@ -367,7 +388,7 @@ export function buildDashboardSnapshot(
     totals: {
       calls: totalCalls,
       todayCalls,
-      activeSources: sources.filter((s) => s.calls > 0).length,
+      activeSources: sources.filter((s) => s.calls > 0 || s.quotas.length > 0).length,
       detectedSources: sources.filter((s) => s.detected).length,
       tokens: totalsTokens,
       todayTokens: totalsTodayTokens,

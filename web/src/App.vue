@@ -14,6 +14,7 @@ import {
 
 type Tab = "overview" | "models" | "sources";
 type ThemeMode = "system" | "light" | "dark";
+type RegionFilter = "all" | "domestic" | "global";
 
 const snapshot = ref<DashboardSnapshot | null>(null);
 const loading = ref(true);
@@ -21,6 +22,7 @@ const refreshing = ref(false);
 const error = ref<string | null>(null);
 
 const tab = ref<Tab>("overview");
+const regionFilter = ref<RegionFilter>("all");
 const rangeDays = ref<number>(30);
 const lang = ref<Lang>("zh");
 const currency = ref<CurrencyMode>("cny");
@@ -36,6 +38,16 @@ const isDark = computed(() => {
   if (theme.value === "dark") return true;
   if (theme.value === "light") return false;
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+});
+
+const visibleSources = computed(() => {
+  if (!snapshot.value) return [];
+  return snapshot.value.sources.filter((x) => {
+    const activeOrDetected = x.detected || x.calls > 0 || x.quotas.length > 0;
+    if (!activeOrDetected) return false;
+    if (regionFilter.value === "all") return true;
+    return x.meta.region === regionFilter.value;
+  });
 });
 
 watch(theme, (val) => {
@@ -123,8 +135,8 @@ onBeforeUnmount(() => {
             <span v-if="sseConnected" class="live-dot" />
             {{
               lang === "zh"
-                ? "国内 AI 助手额度与 Token 监控"
-                : "Domestic AI Quota & Token Monitor"
+                ? "海内外 AI 助手全生态额度与 Token 监控"
+                : "Global & Domestic AI Quota & Token Monitor"
             }}
           </div>
         </div>
@@ -245,16 +257,29 @@ onBeforeUnmount(() => {
         <!-- TAB 1: OVERVIEW -->
         <template v-if="tab === 'overview'">
           <div class="section-head">
-            <h2>{{ lang === "zh" ? "国内 AI 助手实时额度与消耗" : "Domestic AI Assistants & Live Quotas" }}</h2>
-            <span class="section-head__meta">
-              {{ lang === "zh" ? "活跃" : "Active" }} {{ snapshot.totals.activeSources }} /
-              {{ snapshot.sources.length }}
-            </span>
+            <h2>{{ lang === "zh" ? "AI 助手实时额度与 Token 消耗（海外 + 国内）" : "AI Assistants & Live Quotas (Global + Domestic)" }}</h2>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <div class="segmented">
+                <button :class="{ active: regionFilter === 'all' }" @click="regionFilter = 'all'">
+                  {{ lang === "zh" ? "全部" : "All" }}
+                </button>
+                <button :class="{ active: regionFilter === 'domestic' }" @click="regionFilter = 'domestic'">
+                  {{ lang === "zh" ? "国内" : "Domestic" }}
+                </button>
+                <button :class="{ active: regionFilter === 'global' }" @click="regionFilter = 'global'">
+                  {{ lang === "zh" ? "海外 (AgentCD)" : "Global" }}
+                </button>
+              </div>
+              <span class="section-head__meta">
+                {{ lang === "zh" ? "活跃" : "Active" }} {{ snapshot.totals.activeSources }} /
+                {{ snapshot.sources.length }}
+              </span>
+            </div>
           </div>
 
           <section class="source-grid">
             <SourceCard
-              v-for="s in snapshot.sources.filter((x) => x.detected || x.calls > 0)"
+              v-for="s in visibleSources"
               :key="s.meta.id"
               :source="s"
               :now-ms="nowMs"

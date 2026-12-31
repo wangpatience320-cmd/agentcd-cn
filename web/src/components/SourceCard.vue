@@ -46,14 +46,16 @@ const outputShare = computed(() => {
 </script>
 
 <template>
-  <article class="card source-card" :class="{ 'source-card--dim': !source.detected && source.calls === 0 }">
+  <article class="card source-card" :class="{ 'source-card--dim': !source.detected && source.calls === 0 && source.quotas.length === 0 }">
     <div class="source-card__top">
       <div class="source-card__id">
         <span class="source-dot" :style="{ background: source.meta.accentColor }" />
         <div>
-          <div class="source-card__name">{{ lang === "zh" ? source.meta.nameZh : source.meta.name }}</div>
+          <div class="source-card__name">
+            {{ lang === "zh" ? source.meta.nameZh : source.meta.name }}
+          </div>
           <div class="source-card__vendor">
-            {{ lang === "zh" ? source.meta.vendorZh : source.meta.vendor }} ·
+            {{ source.meta.region === "global" ? (lang === "zh" ? "海外 · " : "Global · ") : (lang === "zh" ? "国内 · " : "CN · ") }}{{ lang === "zh" ? source.meta.vendorZh : source.meta.vendor }} ·
             {{ formatRelativeTime(source.lastActivityMs, nowMs, lang) }}
           </div>
         </div>
@@ -62,7 +64,7 @@ const outputShare = computed(() => {
       <span
         class="pill"
         :class="
-          source.calls === 0
+          source.calls === 0 && source.quotas.length === 0
             ? ''
             : source.precision === 'exact'
               ? 'pill--exact'
@@ -70,7 +72,7 @@ const outputShare = computed(() => {
         "
       >
         {{
-          source.calls === 0
+          source.calls === 0 && source.quotas.length === 0
             ? source.detected
               ? lang === "zh"
                 ? "暂无用量"
@@ -78,14 +80,18 @@ const outputShare = computed(() => {
               : lang === "zh"
                 ? "未检测到"
                 : "Not found"
-            : precisionLabel
+            : source.calls === 0 && source.quotas.length > 0
+              ? lang === "zh"
+                ? "实时额度"
+                : "Live Quota"
+              : precisionLabel
         }}
       </span>
     </div>
 
-    <!-- Live Quota Windows (AgentCD signature view for WorkBuddy / CodeBuddy) -->
+    <!-- Live Quota Windows (AgentCD signature view for Codex / Claude / Antigravity / WorkBuddy / CodeBuddy) -->
     <div v-if="source.quotas.length > 0" class="quota-list">
-      <div v-for="q in source.quotas.slice(0, 3)" :key="q.model" class="quota-row">
+      <div v-for="q in source.quotas.slice(0, 4)" :key="q.model" class="quota-row">
         <div class="quota-row__head">
           <span class="quota-row__model mono">{{ q.model }}</span>
           <span class="quota-row__right">

@@ -7,6 +7,7 @@ import type { AdapterResult, AssistantAdapter, SourceMeta, UsageRecord } from ".
 
 export const DOUBAOWORK_META: SourceMeta = {
   id: "doubaowork",
+  region: "domestic",
   name: "DoubaoWork",
   nameZh: "豆包工作台 (DoubaoWork)",
   vendor: "ByteDance",

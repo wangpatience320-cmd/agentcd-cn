@@ -2,11 +2,9 @@
 
 # AgentCD-CN
 
-**Local-first quota & token monitor for Chinese AI coding and office assistants.**
+**All-in-one local-first quota & token monitor for Global (Codex, Claude, Antigravity) & Chinese AI assistants.**
 
-Track **DeepSeek Harness (`dsh`), Tencent WorkBuddy, CodeBuddy, ByteDance DoubaoWork, Qwen Code, Kimi CLI, and Trae** in one privacy-first CLI, web dashboard, and Windows tray widget.
-
-Inspired by [HikAr131/AgentCD](https://github.com/HikAr131/AgentCD) (which focuses on Codex, Claude, and Antigravity).
+Reuses [HikAr131/AgentCD](https://github.com/HikAr131/AgentCD)'s reader rules for **Codex, Claude Code/Desktop, and Antigravity**, and extends them with **DeepSeek Harness (`dsh`), Tencent WorkBuddy, CodeBuddy, ByteDance DoubaoWork, Qwen Code, Kimi CLI, and Trae** in a single zero-install executable.
 
 [简体中文](README.md) · **English**
 

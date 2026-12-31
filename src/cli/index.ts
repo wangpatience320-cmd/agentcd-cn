@@ -10,7 +10,7 @@ const __dirname =
   typeof import.meta !== "undefined" && import.meta.url
     ? path.dirname(fileURLToPath(import.meta.url))
     : process.cwd();
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 function openBrowser(url: string) {
   if (process.platform === "win32") {
@@ -45,6 +45,12 @@ AgentCD-CN v${VERSION}
 }
 
 const SOURCE_ALIASES: Record<string, SourceId> = {
+  codex: "codex",
+  openai: "codex",
+  claude: "claude",
+  "claude-code": "claude",
+  antigravity: "antigravity",
+  agy: "antigravity",
   dsh: "deepseek-harness",
   deepseek: "deepseek-harness",
   "deepseek-harness": "deepseek-harness",

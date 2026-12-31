@@ -6,6 +6,7 @@ import type { AdapterResult, AssistantAdapter, SourceId, SourceMeta, UsageRecord
 
 export const WORKBUDDY_META: SourceMeta = {
   id: "workbuddy",
+  region: "domestic",
   name: "WorkBuddy",
   nameZh: "腾讯 WorkBuddy",
   vendor: "Tencent",
@@ -19,6 +20,7 @@ export const WORKBUDDY_META: SourceMeta = {
 
 export const CODEBUDDY_META: SourceMeta = {
   id: "codebuddy",
+  region: "domestic",
   name: "CodeBuddy",
   nameZh: "腾讯 CodeBuddy",
   vendor: "Tencent",

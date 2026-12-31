@@ -2,11 +2,11 @@
 
 # AgentCD-CN
 
-**国内 AI 编程与办公助手的额度与 Token 消耗，一眼看清。**
+**海内外 AI 编程与办公助手的额度与 Token 消耗，一个面板全部看清。**
 
-面向 **DeepSeek Harness (`dsh`)、腾讯 WorkBuddy、腾讯 CodeBuddy、豆包工作台 (DoubaoWork)、通义 Qwen Code、Kimi CLI、Trae** 的本地隐私优先用量监控面板与命令行工具。
+直接复用 [HikAr131/AgentCD](https://github.com/HikAr131/AgentCD) 对 **Codex、Claude Code / Desktop、Google Antigravity** 的读取规则，并原生扩展国内主流 AI 助手：**DeepSeek Harness (`dsh`)、腾讯 WorkBuddy、腾讯 CodeBuddy、豆包工作台 (DoubaoWork)、通义 Qwen Code、Kimi CLI、Trae**。
 
-灵感致敬 [HikAr131/AgentCD](https://github.com/HikAr131/AgentCD)（专注 Codex / Claude / Antigravity），补齐国内主流 AI 助手生态。
+一个单文件免安装 `AgentCD-CN.exe`，不再需要在两个监控工具之间来回切换。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-4f5bd5?style=flat-square)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.15-339933?style=flat-square)](https://nodejs.org/)
@@ -53,7 +53,17 @@
 
 ---
 
-## 支持的国内 AI 助手
+## 支持的 AI 助手（海外 AgentCD 全量 + 国内全生态）
+
+### 海外 AI 助手（复用 AgentCD 规则）
+
+| 助手 | 厂商 | 本地读取来源 | 实时额度/倒计时 | Token 精确统计 |
+| --- | --- | --- | :---: | :---: |
+| **OpenAI Codex** | OpenAI | `~/.codex/sessions/**/rollout-*.jsonl`（及 `archived_sessions`） | 支持（5h / 7d） | 支持 |
+| **Claude Code / Desktop** | Anthropic | `~/.claude.json` (`cachedUsageUtilization`) 与 `~/.claude/projects/**/*.jsonl` | 支持（5h / 7d） | 支持 |
+| **Google Antigravity** | Google | `agy -p /usage --output-format json`（官方只读报告，不耗额度） | 支持（5h / 7d 分模型组） | — |
+
+### 国内 AI 助手（原生扩展）
 
 | 助手 | 厂商 | 本地读取路径 | 实时额度/倒计时 | 数据精度 |
 | --- | --- | --- | :---: | :---: |

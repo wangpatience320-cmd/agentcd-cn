@@ -13,6 +13,7 @@ import type { AdapterResult, AssistantAdapter, SourceMeta, UsageRecord } from ".
 
 export const DEEPSEEK_HARNESS_META: SourceMeta = {
   id: "deepseek-harness",
+  region: "domestic",
   name: "DeepSeek Harness",
   nameZh: "DeepSeek Harness (dsh)",
   vendor: "DeepSeek",
