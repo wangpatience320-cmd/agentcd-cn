@@ -14,7 +14,25 @@
 
 **简体中文** · [English](README.en.md)
 
+<br>
+
+[**⬇️ 下载 Windows 单文件免安装版 (`AgentCD-CN.exe`)**](https://github.com/wangpatience320-cmd/agentcd-cn/releases/latest) &nbsp;·&nbsp; [**📦 下载压缩包 (`AgentCD-CN-win-x64.zip`)**](https://github.com/wangpatience320-cmd/agentcd-cn/releases/latest)
+
 </div>
+
+---
+
+## 一键下载使用（无需命令行 / 无需安装 Node.js）
+
+普通用户无需敲任何 PowerShell 命令，直接前往 [**Releases**](https://github.com/wangpatience320-cmd/agentcd-cn/releases/latest) 下载：
+
+- **Windows 10 / 11（64 位）**：下载 `AgentCD-CN.exe`（或解压 `AgentCD-CN-win-x64.zip`），**直接双击运行**即可：
+  - 绿色单文件免安装，**无需预先安装 Node.js**；
+  - 自动在本地 `127.0.0.1:3721` 启动只读监控服务并打开可视化看板；
+  - 自动在右下角任务栏显示系统托盘图标（悬停可看今日消耗与剩余额度，右键可随时重新打开面板或退出监控）；
+  - 再次双击会自动唤醒已运行的面板，不会重复多开；
+  - *首次运行如 Windows SmartScreen 提示「已保护你的电脑」，因开源工具未购买商业代码签名证书，点击「更多信息」→「仍要运行」即可。*
+- **源码用户双击启动**：克隆仓库后也可直接双击 Windows 下的 `start-agentcd-cn.bat` 或 macOS 下的 `AgentCD-CN.command`。
 
 ---
 
@@ -73,6 +91,9 @@ node bin/agentcd-cn.mjs --web
 
 # 3. [Windows] 启动轻量系统托盘图标
 node bin/agentcd-cn.mjs tray
+
+# 4. 自行打包单文件免安装可执行程序（输出至 release/AgentCD-CN.exe）
+npm run build:exe
 ```
 
 也可以全局链接为 `agentcd-cn` 命令：

@@ -6,7 +6,10 @@ import type { SourceId } from "../core/types.js";
 import { createDashboardServer } from "../server/index.js";
 import { renderTerminalReport } from "./render.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname =
+  typeof import.meta !== "undefined" && import.meta.url
+    ? path.dirname(fileURLToPath(import.meta.url))
+    : process.cwd();
 const VERSION = "0.1.0";
 
 function openBrowser(url: string) {
@@ -59,7 +62,27 @@ const SOURCE_ALIASES: Record<string, SourceId> = {
   custom: "custom"
 };
 
-export async function runCli(argv = process.argv.slice(2)) {
+export interface CliRuntimeOptions {
+  isStandaloneExe?: boolean;
+  embeddedAssets?: Record<string, { contentType: string; body: Buffer }>;
+  embeddedTrayScript?: string;
+}
+
+async function isServerAlreadyRunning(port: number): Promise<boolean> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 800);
+    const res = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return false;
+    const data = (await res.json()) as { ok?: boolean };
+    return data.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function runCli(argv = process.argv.slice(2), runtime: CliRuntimeOptions = {}) {
   const args = new Set<string>();
   let days = 30;
   let port = 3721;
@@ -91,31 +114,78 @@ export async function runCli(argv = process.argv.slice(2)) {
     return;
   }
 
-  if (args.has("tray") || args.has("--tray")) {
-    if (process.platform !== "win32") {
-      console.error("系统托盘脚本目前仅支持 Windows，请使用 `agentcd-cn --web` 打开本地面板。");
-      process.exitCode = 1;
+  // Standalone single-file executable: double-clicking with no args launches Web Dashboard + Windows Tray!
+  const autoGuiMode =
+    Boolean(runtime.isStandaloneExe) &&
+    !args.has("--cli") &&
+    !args.has("--json") &&
+    !args.has("--watch") &&
+    !args.has("--web") &&
+    !args.has("web") &&
+    !args.has("tray") &&
+    !args.has("--tray");
+
+  if (autoGuiMode || args.has("tray") || args.has("--tray")) {
+    if (await isServerAlreadyRunning(port)) {
+      const existingUrl = `http://127.0.0.1:${port}`;
+      console.log(`AgentCD-CN 已在运行，正在打开面板：${existingUrl}`);
+      if (!args.has("--no-open")) openBrowser(existingUrl);
       return;
     }
-    const srv = createDashboardServer({ port });
+
+    const srv = createDashboardServer({ port, embeddedAssets: runtime.embeddedAssets });
     const bound = await srv.listen(port);
-    const trayScript = path.resolve(__dirname, "..", "..", "scripts", "tray.ps1");
-    console.log(`AgentCD-CN Web 服务已启动：${bound.url}`);
-    console.log("正在启动 Windows 系统托盘图标...");
-    const child = spawn(
-      "powershell.exe",
-      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", trayScript, "-Url", bound.url],
-      { stdio: "ignore" }
-    );
-    child.on("exit", () => {
-      srv.server.close();
-      process.exit(0);
-    });
+    console.log(`\n  AgentCD-CN 本地监控服务已启动：${bound.url}`);
+    console.log("  100% 本地只读，仅监听 127.0.0.1，不读取任何账号凭据。");
+
+    if (!args.has("--no-open")) {
+      openBrowser(bound.url);
+    }
+
+    if (process.platform === "win32" && !args.has("--no-tray")) {
+      let trayScriptPath = path.resolve(__dirname, "..", "..", "scripts", "tray.ps1");
+      if (runtime.embeddedTrayScript) {
+        const fs = await import("node:fs");
+        const os = await import("node:os");
+        const tmpDir = path.join(os.tmpdir(), "agentcd-cn");
+        fs.mkdirSync(tmpDir, { recursive: true });
+        trayScriptPath = path.join(tmpDir, "tray.ps1");
+        fs.writeFileSync(trayScriptPath, runtime.embeddedTrayScript, "utf8");
+      }
+      console.log("  系统托盘图标已启动（右键托盘图标可随时打开面板或退出监控）。\n");
+      const child = spawn(
+        "powershell.exe",
+        [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-WindowStyle",
+          "Hidden",
+          "-File",
+          trayScriptPath,
+          "-Url",
+          bound.url
+        ],
+        { stdio: "ignore" }
+      );
+      child.on("exit", () => {
+        srv.server.close();
+        process.exit(0);
+      });
+    } else {
+      console.log("  关闭此窗口或按 Ctrl+C 即可退出监控。\n");
+    }
     return;
   }
 
   if (args.has("--web") || args.has("web")) {
-    const srv = createDashboardServer({ port });
+    if (await isServerAlreadyRunning(port)) {
+      const existingUrl = `http://127.0.0.1:${port}`;
+      console.log(`\n  AgentCD-CN 已在运行：${existingUrl}\n`);
+      if (!args.has("--no-open")) openBrowser(existingUrl);
+      return;
+    }
+    const srv = createDashboardServer({ port, embeddedAssets: runtime.embeddedAssets });
     const bound = await srv.listen(port);
     console.log(`\n  AgentCD-CN 本地看板已启动：${bound.url}`);
     console.log("  仅监听 127.0.0.1，100% 本地只读，不读取任何账号凭据。按 Ctrl+C 退出。\n");
@@ -149,6 +219,11 @@ export async function runCli(argv = process.argv.slice(2)) {
   process.stdout.write(renderTerminalReport(snapshot));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  typeof import.meta !== "undefined" &&
+  import.meta.url &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   void runCli();
 }

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+release/
+src/sea/embedded-assets.generated.ts
 .DS_Store
 Thumbs.db
 *.log

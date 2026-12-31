@@ -41,6 +41,7 @@
     "build:core": "tsc -p tsconfig.server.json",
     "build:web": "vue-tsc -p tsconfig.web.json --noEmit && vite build",
     "build": "npm run build:core && npm run build:web",
+    "build:exe": "node scripts/build-exe.mjs",
     "typecheck": "tsc -p tsconfig.server.json --noEmit && vue-tsc -p tsconfig.web.json --noEmit",
     "test": "npm run build:core && node --test tests/*.test.mjs",
     "start": "node bin/agentcd-cn.mjs --web",

@@ -5,7 +5,10 @@ import { fileURLToPath } from "node:url";
 import { getConfigPath, UsageScanner } from "../core/scanner.js";
 import type { ReportRange, SourceId } from "../core/types.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname =
+  typeof import.meta !== "undefined" && import.meta.url
+    ? path.dirname(fileURLToPath(import.meta.url))
+    : process.cwd();
 
 const MIME_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -19,11 +22,17 @@ const MIME_TYPES: Record<string, string> = {
   ".woff2": "font/woff2"
 };
 
+export interface EmbeddedAsset {
+  contentType: string;
+  body: Buffer;
+}
+
 export interface ServerOptions {
   port?: number;
   host?: string;
   scanner?: UsageScanner;
   webDistDir?: string;
+  embeddedAssets?: Record<string, EmbeddedAsset>;
 }
 
 function sendJson(res: http.ServerResponse, status: number, payload: unknown) {
@@ -119,6 +128,21 @@ export function createDashboardServer(options: ServerOptions = {}) {
     }
 
     const safeRel = path.normalize(pathname === "/" ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
+    const normalizedKey = safeRel.replace(/\\/g, "/");
+
+    // Serve from in-memory embedded assets when running as standalone single-file executable
+    if (options.embeddedAssets) {
+      const asset =
+        options.embeddedAssets[normalizedKey] ??
+        options.embeddedAssets[normalizedKey.startsWith("/") ? normalizedKey : `/${normalizedKey}`] ??
+        options.embeddedAssets["/index.html"];
+      if (asset) {
+        res.writeHead(200, { "Content-Type": asset.contentType });
+        res.end(asset.body);
+        return;
+      }
+    }
+
     let filePath = path.join(webDistDir, safeRel);
     if (!filePath.startsWith(webDistDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
       filePath = path.join(webDistDir, "index.html");

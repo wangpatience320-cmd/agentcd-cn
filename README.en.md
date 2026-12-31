@@ -10,9 +10,18 @@ Inspired by [HikAr131/AgentCD](https://github.com/HikAr131/AgentCD) (which focus
 
 [简体中文](README.md) · **English**
 
+<br>
+
+[**⬇️ Download Windows Standalone (`AgentCD-CN.exe`)**](https://github.com/wangpatience320-cmd/agentcd-cn/releases/latest)
+
 </div>
 
 ---
+
+## Download & Run (No CLI / No Node.js Required)
+
+- **Windows 10 / 11 (x64)**: Download `AgentCD-CN.exe` (or `AgentCD-CN-win-x64.zip`) from [**Releases**](https://github.com/wangpatience320-cmd/agentcd-cn/releases/latest) and **double-click** to launch the local web dashboard + Windows system tray monitor immediately. Zero installation, zero Node.js required.
+- **macOS / Windows source launchers**: Double-click `AgentCD-CN.command` (macOS) or `start-agentcd-cn.bat` (Windows).
 
 ## Highlights
 
