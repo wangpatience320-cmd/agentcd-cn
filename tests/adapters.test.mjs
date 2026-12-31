@@ -257,14 +257,24 @@ test("AgentCD global readers parse Codex rollouts, Claude cached quotas, and Ant
       fetchedAtMs: now,
       utilization: {
         five_hour: { utilization: 18, resets_at: new Date(now + 3600_000).toISOString() },
-        seven_day: { utilization: 40, resets_at: new Date(now + 86400_000).toISOString() }
+        seven_day: { utilization: 40, resets_at: new Date(now + 86400_000).toISOString() },
+        limits: [
+          {
+            kind: "weekly_scoped",
+            percent: 25,
+            resets_at: new Date(now + 86400_000).toISOString(),
+            scope: { model: { display_name: "Sonnet" } }
+          }
+        ]
       }
     }
   });
   const claudeQuotas = parseClaudeCachedQuota(claudeJson);
-  assert.equal(claudeQuotas.length, 2);
+  assert.equal(claudeQuotas.length, 3);
   assert.equal(claudeQuotas[0].model, "Claude · 5h");
   assert.equal(claudeQuotas[0].usedPercent, 18);
+  assert.equal(claudeQuotas[2].model, "Claude Sonnet · 7d");
+  assert.equal(claudeQuotas[2].usedPercent, 25);
 
   const claudeProj = JSON.stringify({
     timestamp: new Date(now).toISOString(),

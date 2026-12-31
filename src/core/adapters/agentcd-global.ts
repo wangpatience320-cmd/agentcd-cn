@@ -193,6 +193,16 @@ export const codexAdapter: AssistantAdapter = {
       }
     }
 
+    // Match AgentCD's codex::read exact rule: only emit windows from the single newest rate_limits snapshot.
+    let newestQuotas: RawQuota[] = [];
+    if (directQuotas.length > 0) {
+      let maxObs = -1;
+      for (const q of directQuotas) {
+        if (q.observedAtMs > maxObs) maxObs = q.observedAtMs;
+      }
+      newestQuotas = directQuotas.filter((q) => q.observedAtMs === maxObs);
+    }
+
     return {
       source: "codex",
       detected,
@@ -200,7 +210,7 @@ export const codexAdapter: AssistantAdapter = {
       filesScanned,
       warnings,
       records,
-      directQuotas
+      directQuotas: newestQuotas
     };
   }
 };
@@ -264,8 +274,30 @@ export function parseClaudeCachedQuota(jsonText: string): RawQuota[] {
 
   pushWindow("Claude · 5h", util.five_hour);
   pushWindow("Claude · 7d", util.seven_day);
-  pushWindow("Claude Opus · 7d", util.seven_day_opus);
-  pushWindow("Claude Sonnet · 7d", util.seven_day_sonnet);
+
+  // Also support AgentCD claude_desktop/body.rs `limits[]` with kind === "weekly_scoped"
+  const seenNames = new Set<string>();
+  if (Array.isArray(util.limits)) {
+    for (const limit of util.limits) {
+      if (!limit || typeof limit !== "object" || limit.kind !== "weekly_scoped") continue;
+      const used = Number(limit.percent);
+      const name = typeof limit.scope?.model?.display_name === "string" ? limit.scope.model.display_name.trim() : "";
+      if (!name || name.length > 64 || seenNames.has(name) || !Number.isFinite(used) || used < 0 || used > 100) {
+        continue;
+      }
+      seenNames.add(name);
+      quotas.push({
+        model: `Claude ${name} · 7d`,
+        usedPercent: used,
+        resetsAtMs: limit.resets_at ? parseEpochMs(limit.resets_at, 0) || null : null,
+        observedAtMs: Math.trunc(fetchedAtMs),
+        sharedModels: []
+      });
+    }
+  }
+
+  if (!seenNames.has("Opus")) pushWindow("Claude Opus · 7d", util.seven_day_opus);
+  if (!seenNames.has("Sonnet")) pushWindow("Claude Sonnet · 7d", util.seven_day_sonnet);
   return quotas;
 }
 
